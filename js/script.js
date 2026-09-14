@@ -4,10 +4,10 @@
 ========================================================= */
 
 document.addEventListener("DOMContentLoaded", () => {
-
     initNavToggle();
     initLangToggle();
-
+    initCursorDot();
+    initBackToTop();
 });
 
 const welcomeBtn = document.getElementById("welcomeBtn");
@@ -200,4 +200,50 @@ function applyLang(lang) {
 
     }
 
+}
+
+function initCursorDot() {
+    const dot = document.querySelector(".cursor-dot");
+    if (!dot || window.matchMedia("(hover: none)").matches) return;
+
+    let mouseX = 0, mouseY = 0;
+    let dotX = 0, dotY = 0;
+    const speed = 0.15; // 0 a 1 — quanto menor, mais delay
+
+    window.addEventListener("mousemove", (e) => {
+        mouseX = e.clientX;
+        mouseY = e.clientY;
+        dot.classList.add("is-visible");
+    });
+
+    document.addEventListener("mouseleave", () => dot.classList.remove("is-visible"));
+
+    document.querySelectorAll("a, button, .btn, .social-icon").forEach((el) => {
+        el.addEventListener("mouseenter", () => dot.classList.add("is-active"));
+        el.addEventListener("mouseleave", () => dot.classList.remove("is-active"));
+    });
+
+    function animate() {
+        dotX += (mouseX - dotX) * speed;
+        dotY += (mouseY - dotY) * speed;
+        dot.style.left = `${dotX}px`;
+        dot.style.top = `${dotY}px`;
+        requestAnimationFrame(animate);
+    }
+
+    animate();
+}
+
+function initBackToTop() {
+    const btn = document.getElementById("backToTop");
+    if (!btn) return;
+
+    const toggle = () => btn.classList.toggle("is-visible", window.scrollY > 500);
+    window.addEventListener("scroll", toggle, { passive: true });
+    toggle();
+
+    btn.addEventListener("click", () => {
+        const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
+    });
 }

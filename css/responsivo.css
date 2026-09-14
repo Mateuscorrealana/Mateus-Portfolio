@@ -173,8 +173,7 @@
 
     .section-projects {
         min-height: auto;
-
-        padding: 110px 0 40px;
+        padding: 110px clamp(16px, 5vw, 40px) 40px;
     }
 
     .cards-projetos {
@@ -559,8 +558,7 @@
     ========================= */
 
         .section-projects {
-            padding: 45px 0 30px;
-
+            padding: 45px clamp(14px, 5vw, 24px) 30px;
             width: 100%;
         }
 
@@ -889,12 +887,12 @@
     }
 
     #informatica-text,
-        #Alura-text,
-        #hashtag-text,
-        #Alura-text-2 {
-            position: static !important;
-            right: auto !important;
-        }
+    #Alura-text,
+    #hashtag-text,
+    #Alura-text-2 {
+        position: static !important;
+        right: auto !important;
+    }
 
 }
 
