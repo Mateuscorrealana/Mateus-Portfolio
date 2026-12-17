@@ -678,7 +678,11 @@ svg {
     display: flex;
     justify-content: center;
     align-items: flex-start;
-    gap: 80px;
+    flex-wrap: wrap;
+    gap: 60px clamp(32px, 5vw, 80px);
+    /* Espaço para a barra de ícones fixa da esquerda. */
+    padding-inline: clamp(16px, 7vw, 110px);
+    box-sizing: border-box;
     padding-bottom: 90px;
 }
 
@@ -1223,4 +1227,12 @@ svg {
   font-weight: 600;
   color: var(--muted-strong);
   text-align: center;
+}
+
+/* Notebooks pequenos: dois cards por linha (o terceiro desce). */
+@media (min-width: 1001px) and (max-width: 1200px) {
+    .card-1,
+    .card-2 {
+        width: min(42%, 420px);
+    }
 }
