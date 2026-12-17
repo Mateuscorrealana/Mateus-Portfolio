@@ -8,15 +8,94 @@ document.addEventListener("DOMContentLoaded", () => {
     initLangToggle();
     initCursorDot();
     initBackToTop();
+    initCleanUrls();
 });
 
 const welcomeBtn = document.getElementById("welcomeBtn");
 
 welcomeBtn.addEventListener("click", () => {
-    document.getElementById("sobre").scrollIntoView({
-        behavior: "smooth"
-    });
+    irParaSecao("sobre");
 });
+
+
+/* =========================================================
+   URLS LIMPAS: /sobre, /projetos, /contato (em vez de #sobre)
+   A Vercel entrega o index.html nesses caminhos (vercel.json)
+   e aqui a página rola até a seção certa.
+========================================================= */
+
+const SECOES = ["sobre", "projetos", "contato"];
+
+function secaoDoCaminho(caminho) {
+    const nome = caminho.replace(/^\/+|\/+$/g, "");
+    return SECOES.includes(nome) ? nome : "inicio";
+}
+
+function rolarAte(secao, suave) {
+    const alvo = document.getElementById(secao);
+
+    if (secao === "inicio" || !alvo) {
+        window.scrollTo({ top: 0, behavior: suave ? "smooth" : "instant" });
+        return;
+    }
+
+    alvo.scrollIntoView({ behavior: suave ? "smooth" : "instant" });
+}
+
+function irParaSecao(secao) {
+    const url = secao === "inicio" ? "/" : `/${secao}`;
+
+    if (window.location.pathname !== url) {
+        history.pushState({ secao }, "", url);
+    }
+
+    rolarAte(secao, true);
+}
+
+function initCleanUrls() {
+    // Links antigos com # (ex.: /#sobre) viram /sobre.
+    const trocarHash = (suave) => {
+        const doHash = window.location.hash.slice(1);
+
+        if (SECOES.includes(doHash)) {
+            history.replaceState({ secao: doHash }, "", `/${doHash}`);
+            rolarAte(doHash, suave === true);
+        }
+    };
+
+    trocarHash(false);
+    window.addEventListener("hashchange", () => trocarHash(true));
+
+    // Abriu direto em /sobre: espera as imagens para rolar no lugar certo.
+    const inicial = secaoDoCaminho(window.location.pathname);
+
+    if (inicial !== "inicio") {
+        rolarAte(inicial, false);
+        window.addEventListener("load", () => rolarAte(inicial, false), { once: true });
+    }
+
+    document.addEventListener("click", (event) => {
+        const link = event.target.closest("a[href^='/']");
+
+        if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.button !== 0) {
+            return;
+        }
+
+        const caminho = link.getAttribute("href");
+
+        if (caminho !== "/" && !SECOES.includes(caminho.slice(1))) {
+            return;
+        }
+
+        event.preventDefault();
+        irParaSecao(secaoDoCaminho(caminho));
+    });
+
+    // Botões voltar/avançar do navegador.
+    window.addEventListener("popstate", () => {
+        rolarAte(secaoDoCaminho(window.location.pathname), true);
+    });
+}
 
 
 /* =========================================================

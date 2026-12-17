@@ -1,0 +1,6 @@
+{
+  "cleanUrls": true,
+  "rewrites": [
+    { "source": "/(sobre|projetos|contato)", "destination": "/index.html" }
+  ]
+}
